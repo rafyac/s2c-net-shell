@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: shell-dotnet
+services:
+  backend:
+    project: ./src/backend
+    host: containerapp
+    language: dotnet
+  frontend:
+    project: ./src/frontend
+    host: containerapp
+    language: ts
+resources:
+  backend:
+    type: host.containerapp
+    port: 8080
+  frontend:
+    type: host.containerapp
+    uses:
+      - backend
+    port: 80
+hooks:
+  predeploy:
+    posix:
+      shell: sh
+      run: ./infra/scripts/predeploy.sh
+      continueOnError: false
+    windows:
+      shell: pwsh
+      run: ./infra/scripts/predeploy.ps1
+      continueOnError: false
+  postprovision:
+    posix:
+      shell: sh
+      run: ./infra/scripts/postprovision.sh
+      continueOnError: false
+    windows:
+      shell: pwsh
+      run: ./infra/scripts/postprovision.ps1
+      continueOnError: false
+
